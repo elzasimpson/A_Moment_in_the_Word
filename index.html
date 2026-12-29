@@ -541,6 +541,16 @@ const $ = id => document.getElementById(id);
 let selected, currentKey = '', chapterLoadedKey = '', requestSerial = 0;
 const versionNames = {kjv:'KJV',web:'WEB',asv:'ASV',bsb:'BSB',bbe:'BBE',darby:'Darby',dra:'DRA','oeb-us':'OEB'};
 const selectedVersion = () => $('translationSelect').value;
+const translationStorageKey = 'dailyBread.translation';
+// Restore the reader's preference before loading today's verse.
+try {
+  const savedVersion = localStorage.getItem(translationStorageKey);
+  if (Object.prototype.hasOwnProperty.call(versionNames, savedVersion)) {
+    $('translationSelect').value = savedVersion;
+  }
+} catch (error) {
+  // The page still works if browser storage is unavailable.
+}
 const niceDate = date => date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
 const keyFor = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 const fullReference = v => `${v.book} ${v.chapter}:${v.verse}`;
@@ -580,7 +590,7 @@ async function showToday(force = false) {
   $('reference').textContent = `${fullReference(selected)} · ${versionNames[version]}`;
   $('verse').textContent = 'Loading today’s Scripture…';
   $('verseStatus').textContent = '';
-  $('chapterButton').disabled = true;
+  $('chapterButton').disabled = false;
   try {
     const verses = await fetchPassage(fullReference(selected));
     if (currentKey !== key || selectedVersion() !== version || serial !== requestSerial) return;
@@ -599,8 +609,15 @@ async function openChapter() {
   const key = currentKey, version = selectedVersion(), serial = requestSerial;
   $('chapterSection').hidden = false;
   $('chapterTitle').textContent = chapterReference(selected);
-  $('chapterSection').scrollIntoView({behavior:'smooth',block:'start'});
-  if (chapterLoadedKey === `${key}:${version}`) return;
+  $('chapterSection').scrollIntoView({behavior:'instant',block:'start'});
+  const scrollToFirstVerse = () => {
+    const firstVerse = $('chapterVerses').firstElementChild;
+    if (firstVerse) requestAnimationFrame(() => firstVerse.scrollIntoView({behavior:'instant',block:'start'}));
+  };
+  if (chapterLoadedKey === `${key}:${version}`) {
+    scrollToFirstVerse();
+    return;
+  }
   $('chapterStatus').textContent = 'Loading the chapter…';
   $('chapterVerses').replaceChildren();
   $('chapterButton').disabled = true;
@@ -608,7 +625,6 @@ async function openChapter() {
     const verses = await fetchPassage(chapterReference(selected));
     if (currentKey !== key || selectedVersion() !== version || serial !== requestSerial) return;
     const fragment = document.createDocumentFragment();
-    let highlightNode = null;
     for (const verse of verses) {
       const p = document.createElement('p');
       p.className = 'chapter-verse';
@@ -616,23 +632,31 @@ async function openChapter() {
       p.append(num, document.createTextNode(verse.text.trim()));
       if (inSelectedRange(Number(verse.verse), selected)) {
         p.classList.add('highlight'); p.setAttribute('aria-label',`Verse of the day, verse ${verse.verse}`);
-        highlightNode = p;
       }
       fragment.appendChild(p);
     }
     $('chapterVerses').appendChild(fragment);
     $('chapterStatus').textContent = 'Today’s verse is highlighted in gold.';
     chapterLoadedKey = `${key}:${version}`;
-    if (highlightNode) setTimeout(()=>highlightNode.scrollIntoView({behavior:'smooth',block:'center'}),250);
+    scrollToFirstVerse();
   } catch(error) {
-    $('chapterStatus').textContent = 'Could not load chapter. Please try again. ' + error.message;
-  } finally { if (currentKey === key && selectedVersion() === version && serial === requestSerial) $('chapterButton').disabled = false; }
+    if (currentKey === key && selectedVersion() === version && serial === requestSerial)
+      $('chapterStatus').textContent = 'Unable to load the chapter. Please try again. ' + error.message;
+  }
+  finally { if (currentKey === key && selectedVersion() === version && serial === requestSerial) $('chapterButton').disabled = false; }
 }
 $('chapterButton').addEventListener('click',openChapter);
-$('translationSelect').addEventListener('change', () => showToday(true));
+$('translationSelect').addEventListener('change', () => {
+  try {
+    localStorage.setItem(translationStorageKey, selectedVersion());
+  } catch (error) {
+    // Keep using the selected translation for this visit.
+  }
+  showToday(true);
+});
 $('closeButton').addEventListener('click',()=>{$('chapterSection').hidden=true;document.querySelector('.card').scrollIntoView({behavior:'smooth'});});
 document.addEventListener('visibilitychange',()=>{if (!document.hidden) showToday();});
-window.addEventListener('focus',showToday);
+window.addEventListener('focus', () => showToday());
 // Also updates if the page stays open past local midnight.
 setInterval(showToday, 30000);
 showToday();
