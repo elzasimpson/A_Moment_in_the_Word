@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<meta name='color-scheme' content='light'>
+<title>Daily Bread | Verse(s) of the Day</title>
+<style>
+:root{--ink:#203c3d;--muted:#647774;--gold:#ab772e;--cream:#fbf8ef;--line:#e5dfd1;--green:#204d46}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:radial-gradient(circle at top left,#f4ead4 0,transparent 36%),#f7f5ed;font-family:Georgia,'Times New Roman',serif;line-height:1.6}
+header{background:#193f3a;color:#fff;text-align:center;padding:18px 20px;font:600 13px Arial,sans-serif;letter-spacing:.25em;text-transform:uppercase}
+.shell{max-width:900px;margin:0 auto;padding:10px 20px 65px}
+.intro{text-align:center;margin:25px auto 30px}
+.eyebrow{font:700 12px Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}h1{font-size:clamp(2.3rem,6vw,4rem);line-height:1.14;font-weight:normal;margin:10px 0}.date{color:var(--muted);font:15px Arial,sans-serif}
+.card{background:#fffefa;border:1px solid var(--line);border-radius:22px;padding:clamp(24px,6vw,56px);box-shadow:0 20px 50px #2c413a12;text-align:center;position:relative;overflow:hidden}
+.card:before{content:'✦';position:absolute;top:7px;right:18px;font-size:40px;color:#e7d9b8}.tag{display:inline-block;padding:6px 16px;background:#eef2e7;border-radius:20px;color:#375b46;font:700 12px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.quote-mark{font-size:80px;color:#dfc896;line-height:1;margin:18px 0 -4px}.verse{font-size:clamp(1.5rem,3.5vw,2.15rem);line-height:1.52;margin:0 auto 25px;max-width:700px}.ref{color:var(--gold);font:700 16px Arial,sans-serif;letter-spacing:.06em;margin-bottom:28px}.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+button{background:var(--green);color:white;border:1px solid var(--green);border-radius:50px;padding:14px 26px;font:700 14px Arial,sans-serif;cursor:pointer;transition:.2s}button:hover{background:#32685e}button:focus-visible{outline:3px solid #e4ab53;outline-offset:3px}button.secondary{background:#fff;color:var(--green)}button.secondary:hover{background:#f1f5ef}button:disabled{opacity:.5;cursor:wait}
+.chapter{margin-top:28px;border-radius:22px;background:#fffefa;border:1px solid var(--line);padding:clamp(22px,5vw,44px);box-shadow:0 12px 35px #2c413a0d}.chapter[hidden]{display:none}.chapter-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}h2{font-size:1.85rem;font-weight:normal;margin:0}.chapter-head button{padding:9px 17px}.chapter-verse{font-size:1.12rem;line-height:1.9;margin:0 0 10px;padding:6px 12px;border-radius:9px}.chapter-verse sup{font:700 12px Arial,sans-serif;color:#927541;margin-right:9px}.chapter-verse.highlight{background:#fff0c4;border-left:4px solid #cb933f;padding-left:15px;font-weight:600}.status{font:15px Arial,sans-serif;color:var(--muted);min-height:22px}
+footer{text-align:center;color:var(--muted);font:13px Arial,sans-serif;margin-top:30px}footer a{color:var(--green)}@media(max-width:500px){.shell{padding:25px 13px 45px}.card{border-radius:16px}.chapter{border-radius:16px}.controls button{width:100%}}
+.translation-label{display:block;font:700 14px Arial,sans-serif;margin:0 0 8px;color:var(--ink)}
+.translation-select{max-width:100%;min-width:230px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font:15px Arial,sans-serif;margin:0 0 20px}
+.translation-select:focus-visible{outline:3px solid #e4ab53;outline-offset:2px}
+#category {
+    display: block;
+    color: #ab772e;// #204d46;
+    font-family: Arial, sans-serif;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 25px;
+}
+</style>
+</head>
+<body>
+<header>✦ &nbsp; DAILY BREAD &nbsp; ✦</header>
+<main class='shell'>
+ <div class='intro'><h2>A moment in the Word</h2><div id='today' class='date'></div></div>
+ <section class='card' aria-label='Today's Bible verse'>
+  <span id='category'><h1>Loading</h1></span>
+  <p id='verse' class='verse' aria-live='polite'>Loading today's Scripture…</p>
+  <div id='reference' class='ref'></div>
+    <label for="translationSelect" class="translation-label">Bible translation *</label>
+    <select id="translationSelect" class="translation-select" aria-label="Bible translation">
+      <option value="kjv">King James Version (KJV)</option>
+      <option value="web">World English Bible (WEB)</option>
+      <option value="asv">American Standard Version (ASV)</option>
+      <option value="bsb">Berean Standard Bible (BSB)</option>
+      <option value="bbe">Bible in Basic English (BBE)</option>
+      <option value="darby">Darby Bible</option>
+      <option value="dra">Douay-Rheims (DRA)</option>
+      <option value="oeb-us">Open English Bible (OEB)</option>
+    </select>
+  <div class='controls'><button id='chapterButton' type='button' disabled>Read the full chapter ↓</button></div>
+  <p id='verseStatus' class='status' role='status'></p>
+ </section>
+ <section id='chapterSection' class='chapter' aria-label='Full Bible chapter' hidden>
+  <div class='chapter-head'><h2 id='chapterTitle'>Chapter</h2><button id='closeButton' type='button' class='secondary'>Close chapter ✕</button></div>
+  <p id='chapterStatus' class='status' role='status'></p><div id='chapterVerses'></div>
+ </section>
+ <footer>Choose a Bible translation · Scripture via <a href='https://bible-api.com/' target='_blank' rel='noopener noreferrer'>bible-api.com</a><br>* NIV and NLT Versions are not available because they are not Public Domain.</footer>
+</main>
+<script>
+'use strict';
+// CUSTOMIZE HERE: category + book + chapter + verse. Add as many as you like.
+const verseList = [
+  { category: 'Love', book: 'John', chapter: 3, verse: 16 },
+  { category: 'Faith', book: 'Hebrews', chapter: 11, verse: 1 },
+  { category: 'Strength', book: 'Philippians', chapter: 4, verse: 13 },
+  { category: 'Peace', book: 'John', chapter: 14, verse: 27 },
+  { category: 'Hope', book: 'Romans', chapter: 15, verse: 13 },
+  { category: 'Guidance', book: 'Proverbs', chapter: 3, verse: 5 },
+  { category: 'Trust', book: 'Proverbs', chapter: 3, verse: 6 },
+  { category: 'Comfort', book: 'Psalm', chapter: 23, verse: 4 },
+  { category: 'Courage', book: 'Joshua', chapter: 1, verse: 9 },
+  { category: 'Gratitude', book: '1 Thessalonians', chapter: 5, verse: 18 },
+  { category: 'Prayer', book: 'Philippians', chapter: 4, verse: 6 },
+  { category: 'Wisdom', book: 'James', chapter: 1, verse: 5 },
+  { category: 'Grace', book: 'Ephesians', chapter: 2, verse: 8 },
+  { category: 'Forgiveness', book: 'Ephesians', chapter: 4, verse: 32 },
+  { category: 'Joy', book: 'Psalm', chapter: 118, verse: 24 },
+  { category: 'Rest', book: 'Matthew', chapter: 11, verse: 28 },
+  { category: 'God’s care', book: '1 Peter', chapter: 5, verse: 7 },
+  { category: 'Purpose', book: 'Jeremiah', chapter: 29, verse: 11 },
+  { category: 'Faithfulness', book: 'Lamentations', chapter: 3, verse: 23 },
+
+  { category: 'Light', book: 'Psalm', chapter: 119, verse: 105 },
+  { category: 'Hope in God', book: 'Romans', chapter: 15, verse: 13 },
+  { category: 'Hope in God', book: 'Jeremiah', chapter: 29, verse: 11 },
+  { category: 'Hope in God', book: 'Romans', chapter: 15, verse: 4 },
+  { category: 'Hope in God', book: 'Psalm', chapter: 31, verse: 24 },
+  { category: 'Hope in God', book: 'Psalm', chapter: 42, verse: 5 },
+  { category: 'Hope in God', book: 'Psalm', chapter: 42, verse: 11 },
+  { category: 'Hope in God', book: 'Psalm', chapter: 119, verse: 114 },
+  { category: 'Hope in God', book: 'Psalm', chapter: 130, verse: 5 },
+  { category: 'Hope in God', book: 'Psalm', chapter: 130, verse: 7 },
+  { category: 'Hope in God', book: 'Psalm', chapter: 131, verse: 3 },
+  { category: 'Hope in God', book: 'Lamentations', chapter: 3, verse: 21 },
+  { category: 'Hope in God', book: 'Lamentations', chapter: 3, verse: 26 },
+  { category: 'Hope in God', book: 'Hebrews', chapter: 10, verse: 23 },
+  { category: 'Hope in God', book: 'Hebrews', chapter: 6, verse: 19 },
+
+  { category: 'Encouragement in Difficult Times', book: 'Isaiah', chapter: 40, verse: 31 },
+  { category: 'Encouragement in Difficult Times', book: 'Lamentations', chapter: 3, verse: '31-32' },
+  { category: 'Encouragement in Difficult Times', book: 'Psalm', chapter: 27, verse: 1 },
+  { category: 'Encouragement in Difficult Times', book: 'Lamentations', chapter: 3, verse: 33 },
+  { category: 'Encouragement in Difficult Times', book: '2 Corinthians', chapter: 4, verse: 16 },
+  { category: 'Encouragement in Difficult Times', book: '2 Corinthians', chapter: 4, verse: 17 },
+  { category: 'Encouragement in Difficult Times', book: '2 Corinthians', chapter: 4, verse: 18 },
+  { category: 'Encouragement in Difficult Times', book: '2 Corinthians', chapter: 4, verse: 8 },
+  { category: 'Encouragement in Difficult Times', book: '2 Corinthians', chapter: 4, verse: 9 },
+  { category: 'Encouragement in Difficult Times', book: 'Romans', chapter: 8, verse: 28 },
+  { category: 'Encouragement in Difficult Times', book: 'Psalm', chapter: 34, verse: 17 },
+  { category: 'Encouragement in Difficult Times', book: 'Psalm', chapter: 34, verse: 18 },
+  { category: 'Encouragement in Difficult Times', book: 'James', chapter: 1, verse: 12 },
+  { category: 'Encouragement in Difficult Times', book: 'Psalm', chapter: 23, verse: 4 },
+  { category: 'Encouragement in Difficult Times', book: '2 Corinthians', chapter: 12, verse: 9 },
+
+  { category: 'Peace, Comfort, and Reassurance', book: 'Psalm', chapter: 29, verse: 11 },
+  { category: 'Peace, Comfort, and Reassurance', book: 'John', chapter: 14, verse: 27 },
+  { category: 'Peace, Comfort, and Reassurance', book: 'Philippians', chapter: 4, verse: '6-7' },
+  { category: 'Peace, Comfort, and Reassurance', book: 'Isaiah', chapter: 26, verse: 3 },
+  { category: 'Peace, Comfort, and Reassurance', book: 'Psalm', chapter: 46, verse: 1 },
+  { category: 'Peace, Comfort, and Reassurance', book: 'Joshua', chapter: 1, verse: 9 },
+  { category: 'Peace, Comfort, and Reassurance', book: 'Isaiah', chapter: 41, verse: 10 },
+  { category: 'Peace, Comfort, and Reassurance', book: 'Psalm', chapter: 55, verse: 22 },
+  { category: 'Peace, Comfort, and Reassurance', book: '1 Peter', chapter: 5, verse: 7 },
+
+  { category: 'Renewed Strength and Courage', book: 'Romans', chapter: 12, verse: 12 },
+  { category: 'Renewed Strength and Courage', book: 'Lamentations', chapter: 3, verse: '24-25' },
+  { category: 'Renewed Strength and Courage', book: '1 Thessalonians', chapter: 5, verse: 17 },
+  { category: 'Renewed Strength and Courage', book: '2 Timothy', chapter: 2, verse: 13 },
+  { category: 'Renewed Strength and Courage', book: '1 Thessalonians', chapter: 5, verse: 24 },
+
+  { category: 'Supporting and Encouraging Others', book: '1 Thessalonians', chapter: 5, verse: 11 },
+  { category: 'Supporting and Encouraging Others', book: '1 Thessalonians', chapter: 5, verse: 14 },
+  { category: 'Supporting and Encouraging Others', book: 'Hebrews', chapter: 10, verse: 24 },
+
+  { category: 'Joy, Gratitude, and Hopeful Living', book: 'Lamentations', chapter: 3, verse: '22-23' },
+  { category: 'Joy, Gratitude, and Hopeful Living', book: '1 Thessalonians', chapter: 5, verse: 16 },
+  { category: 'Joy, Gratitude, and Hopeful Living', book: '1 Thessalonians', chapter: 5, verse: 18 },
+  { category: 'Joy, Gratitude, and Hopeful Living', book: 'Psalm', chapter: 118, verse: 24 },
+
+{ category: 'Faith in God', book: 'Hebrews', chapter:  11, verse: 1 },
+{ category: 'Faith in God', book: 'Hebrews', chapter: 11, verse: 6 },
+{ category: 'Faith in God', book: '1 Peter', chapter:  1, verse: 8 },
+{ category: 'Faith in God', book: 'Romans', chapter:  5, verse: '1-2' },
+{ category: 'Faith in God', book: 'Luke', chapter:  1, verse: 37 },
+{ category: 'Faith in God', book: 'Hebrews', chapter:  11, verse: 3 },
+{ category: 'Faith in God', book: '1 Peter', chapter:  1, verse: 7 },
+{ category: 'Faith in God', book: 'Mark', chapter:  9, verse: 23 },
+{ category: 'Faith in God', book: 'Matthew', chapter:  17, verse: 20 },
+{ category: 'Faith in God', book: 'Mark', chapter:  11, verse: 23 },
+{ category: 'Faith in God', book: 'Job', chapter:  23, verse: 10 },
+{ category: 'Faith in God', book: 'Romans', chapter: 5, verse: '3-4' },
+
+{ category: 'Trusting the Lord', book: 'Proverbs', chapter: 3, verse: '5-6' },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 37, verse: 5 },
+{ category: 'Trusting the Lord', book: 'Jeremiah', chapter: 17, verse: '7-8' },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 37, verse: 3 },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 62, verse: 8 },
+{ category: 'Trusting the Lord', book: 'Isaiah', chapter: 26, verse: '3-4' },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 37, verse: 7 },
+{ category: 'Trusting the Lord', book: 'Proverbs', chapter: 28, verse: 26 },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 9, verse: 10 },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 125, verse: 1 },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 125, verse: 2 },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 115, verse: 11 },
+{ category: 'Trusting the Lord', book: 'Nahum', chapter: 1, verse: 7 },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 34, verse: 8 },
+{ category: 'Trusting the Lord', book: 'Psalm', chapter: 34, verse: 4 },
+
+{ category: 'Giving Thanks to God', book: '1 Thessalonians', chapter: 5, verse: 18 },
+{ category: 'Giving Thanks to God',  book: 'Psalm', chapter: 100, verse: 4 },
+{ category: 'Giving Thanks to God', book: 'Psalm', chapter: 100, verse: 5 },
+{ category: 'Giving Thanks to God', book: 'Psalm', chapter: 107, verse: 1 },
+{ category: 'Giving Thanks to God', book: 'Psalm', chapter: 106, verse: 1 },
+{ category: 'Giving Thanks to God', book: 'Psalm', chapter: 118, verse: 1 },
+{ category: 'Giving Thanks to God', book: 'Psalm', chapter: 118, verse: 28 },
+{ category: 'Giving Thanks to God', book: 'Psalm', chapter: 118, verse: 29 },
+{ category: 'Giving Thanks to God', book: 'Ephesians', chapter: 5, verse: 20 },
+{ category: 'Giving Thanks to God', book: 'Colossians', chapter: 3, verse: 17 },
+
+{ category: 'Joy in the Lord', book: 'Philippians', chapter: 4, verse: 4 },
+{ category: 'Joy in the Lord', book: '1 Thessalonians', chapter: 5, verse: 16 },
+{ category: 'Joy in the Lord', book: 'Psalm', chapter: 118, verse: 24 },
+{ category: 'Joy in the Lord', book: 'Nehemiah', chapter: 8, verse: 10 },
+{ category: 'Joy in the Lord', book: 'Romans', chapter: 12, verse: 12 },
+{ category: 'Joy in the Lord', book: 'Romans', chapter: 15, verse: 13 },
+{ category: 'Joy in the Lord', book: 'John', chapter: 15, verse: 11 },
+{ category: 'Joy in the Lord', book: 'Psalm', chapter: 16, verse: 11 },
+{ category: 'Joy in the Lord', book: 'Psalm', chapter: 34, verse: 2 },
+
+{ category: 'Worship and Praise', book: 'Psalm', chapter: 100, verse: 1 },
+{ category: 'Worship and Praise', book: 'Psalm', chapter: 100, verse: 2 },
+{ category: 'Worship and Praise', book: 'Psalm', chapter: 100, verse: 3 },
+{ category: 'Worship and Praise', book: 'Psalm', chapter: 34, verse: 1 },
+{ category: 'Worship and Praise', book: 'Psalm', chapter: 34, verse: 3 },
+{ category: 'Worship and Praise', book: 'Ephesians', chapter: 5, verse: 19 },
+{ category: 'Worship and Praise', book: 'Colossians', chapter: 3, verse: 16 },
+{ category: 'Worship and Praise', book: 'Psalm', chapter: 107, verse: 8 },
+{ category: 'Worship and Praise', book: 'Psalm', chapter: 107, verse: 22 },
+{ category: 'Worship and Praise', book: 'Psalm', chapter: 122, verse: 1 },
+
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 1 },
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 2 },
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 3 },
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 4 },
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 5 },
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 6 },
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 7 },
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 23 },
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 25 },
+{ category: 'Recognizing Gods Goodness', book: 'Psalm', chapter: 136, verse: 26 },
+
+{ category: 'Thankfulness in Every Season', book: '1 Thessalonians', chapter: 5, verse: 17 },
+{ category: 'Thankfulness in Every Season', book: 'Philippians', chapter: 4, verse: 6 },
+{ category: 'Thankfulness in Every Season', book: 'Colossians', chapter:  3, verse: 15 },
+{ category: 'Thankfulness in Every Season', book: 'Psalm', chapter: 107, verse: 6 },
+{ category: 'Thankfulness in Every Season', book: 'Psalm', chapter: 107, verse: 9 },
+{ category: 'Thankfulness in Every Season', book: 'Psalm', chapter: 107, verse: 21 },
+{ category: 'Thankfulness in Every Season', book: 'Psalm', chapter: 118, verse: 21 },
+{ category: 'Thankfulness in Every Season', book: 'Nehemiah', chapter: 8, verse: 12 },
+
+{ category: 'God Cares for Our Needs', book: '1 Peter', chapter: 5, verse: 7 },
+{ category: 'God Cares for Our Needs', book: 'Psalm', chapter: 55, verse: 22 },
+{ category: 'God Cares for Our Needs', book: 'Matthew', chapter: 6, verse: 25 },
+{ category: 'God Cares for Our Needs', book: 'Matthew', chapter:6, verse: 26 },
+{ category: 'God Cares for Our Needs', book: 'Matthew', chapter: 6, verse: 30 },
+{ category: 'God Cares for Our Needs', book: 'Matthew', chapter: 6, verse: 32 },
+{ category: 'God Cares for Our Needs', book: 'Matthew', chapter: 6, verse: 33 },
+{ category: 'God Cares for Our Needs', book: 'Matthew', chapter: 6, verse: 34 },
+{ category: 'God Cares for Our Needs', book: 'Philippians', chapter: 4, verse: 6 },
+
+{ category: 'The Lord Our Shepherd', book: 'Psalm', chapter: 23, verse: 1 },
+{ category: 'The Lord Our Shepherd', book: 'Psalm', chapter: 23, verse: 2 },
+{ category: 'The Lord Our Shepherd', book: 'Psalm', chapter: 23, verse: 3 },
+{ category: 'The Lord Our Shepherd', book: 'Psalm', chapter: 23, verse: 4 },
+{ category: 'The Lord Our Shepherd', book: 'Psalm', chapter: 23, verse: 5 },
+{ category: 'The Lord Our Shepherd', book: 'Psalm', chapter: 23, verse: 6 },
+
+{ category: 'Protection and Help', book: 'Psalm', chapter: 91, verse: 1 },
+{ category: 'Protection and Help', book: 'Psalm', chapter: 91, verse: 2 },
+{ category: 'Protection and Help', book: 'Psalm', chapter: 91, verse: 4 },
+{ category: 'Protection and Help', book: 'Psalm', chapter: 91, verse: 11 },
+{ category: 'Protection and Help', book: 'Psalm', chapter: 91, verse: 14 },
+{ category: 'Protection and Help', book: 'Psalm', chapter: 91, verse: 15 },
+{ category: 'Protection and Help', book: 'Psalm', chapter: 121, verse: 1 },
+{ category: 'Protection and Help', book: 'Psalm', chapter: 121, verse: 2 },
+{ category: 'Protection and Help', book: 'Psalm', chapter: 121, verse: 3 },
+{ category: 'Protection and Help', book: 'Psalm', chapter: 121, verse: 4 },
+{ category: 'Protection and Help', book: 'Psalm', chapter: 121, verse: 5 },
+{ category: 'Protection and Help', book: 'Psalm', chapter: 121, verse: 6 },
+{ category: 'Protection and Help', book: 'Psalm', chapter: 121, verse: 7 },
+{ category: 'Protection and Help', book: 'Psalm', chapter: 121, verse: 8 },
+
+{ category: 'God Will Never Leave Us', book: 'Deuteronomy', chapter: 31, verse: 6 },
+{ category: 'God Will Never Leave Us', book: 'Deuteronomy', chapter: 31, verse: 8 },
+{ category: 'God Will Never Leave Us', book: 'Isaiah', chapter: 41, verse: 10 },
+{ category: 'God Will Never Leave Us', book: 'Isaiah', chapter: 41, verse: 13 },
+{ category: 'God Will Never Leave Us', book: 'Joshua', chapter: 1, verse: 5 },
+{ category: 'God Will Never Leave Us', book: 'Genesis', chapter: 28, verse: 15 },
+{ category: 'God Will Never Leave Us', book: 'Hebrews', chapter: 13, verse: 5 },
+{ category: 'God Will Never Leave Us', book: 'Hebrews', chapter: 13, verse: 6 },
+{ category: 'God Will Never Leave Us', book: 'Psalm', chapter: 34, verse: 17 },
+{ category: 'God Will Never Leave Us', book: 'Psalm', chapter: 34, verse: 18 },
+
+{ category: 'God\'s Faithfulness and Promises', book: 'Jeremiah', chapter: 29, verse: 11 },
+{ category: 'God\'s Faithfulness and Promises', book: 'Romans', chapter: 8, verse: 28 },
+{ category: 'God\'s Faithfulness and Promises', book: 'Romans', chapter: 8, verse: 31 },
+{ category: 'God\'s Faithfulness and Promises', book: 'Romans', chapter: 8, verse: 32 },
+{ category: 'God\'s Faithfulness and Promises', book: 'Romans', chapter: 8, verse: 37 },
+{ category: 'God\'s Faithfulness and Promises', book: 'Romans', chapter: 8, verse: 38 },
+{ category: 'God\'s Faithfulness and Promises', book: 'Romans', chapter: 8, verse: 39 },
+{ category: 'God\'s Faithfulness and Promises', book: '2 Corinthians', chapter: 1, verse: 20 },
+{ category: 'God\'s Faithfulness and Promises', book: '2 Peter', chapter: 1, verse: 4 },
+{ category: 'God\'s Faithfulness and Promises', book: 'Psalm', chapter: 37, verse: 5 },
+{ category: 'God\'s Faithfulness and Promises', book: 'Psalm', chapter: 34, verse: 15 },
+
+{ category: 'God\'s Love', book: 'John', chapter: 3, verse: 16 },
+{ category: 'God\'s Love', book: 'Romans', chapter: 5, verse: 8 },
+{ category: 'God\'s Love', book: '1 John', chapter: 4, verse: 8 },
+{ category: 'God\'s Love', book: '1 John', chapter: 4, verse: 9 },
+{ category: 'God\'s Love', book: '1 John', chapter: 4, verse: 10 },
+{ category: 'God\'s Love', book: '1 John', chapter: 4, verse: 16 },
+{ category: 'God\'s Love', book: '1 John', chapter: 4, verse: 19 },
+{ category: 'God\'s Love', book: 'Ephesians', chapter: 5, verse: 2 },
+
+{ category: 'Loving One Another', book: 'John', chapter: 13, verse: '34-35' },
+{ category: 'Loving One Another', book: '1 John', chapter: 4, verse: 7 },
+{ category: 'Loving One Another', book: '1 John', chapter: 4, verse: 11 },
+{ category: 'Loving One Another', book: '1 John', chapter: 4, verse: 12 },
+{ category: 'Loving One Another', book: '1 John', chapter: 4, verse: 20 },
+{ category: 'Loving One Another', book: '1 John', chapter: 4, verse: 21 },
+{ category: 'Loving One Another', book: 'Romans', chapter: 12, verse: 10 },
+{ category: 'Loving One Another', book: 'Hebrews', chapter: 13, verse: 1 },
+{ category: 'Loving One Another', book: '1 Peter', chapter: 1, verse: 22 },
+{ category: 'Loving One Another', book: '1 Thessalonians', chapter: 4, verse: 9 },
+
+{ category: 'What Love Looks Like', book: '1 Corinthians', chapter: 13, verse: 4 },
+{ category: 'What Love Looks Like', book: '1 Corinthians', chapter: 13, verse: 5 },
+{ category: 'What Love Looks Like', book: '1 Corinthians', chapter: 13, verse: 6 },
+{ category: 'What Love Looks Like', book: '1 Corinthians', chapter: 13, verse: 7 },
+{ category: 'What Love Looks Like', book: '1 Corinthians', chapter: 13, verse: 8 },
+{ category: 'What Love Looks Like', book: '1 Corinthians', chapter: 13, verse: 13 },
+{ category: 'What Love Looks Like', book: 'Proverbs', chapter: 10, verse: 12 },
+{ category: 'What Love Looks Like', book: '1 Peter', chapter: 4, verse: 8 },
+{ category: 'What Love Looks Like', book: '1 John', chapter: 4, verse: 18 },
+{ category: 'What Love Looks Like', book: 'Philippians', chapter: 2, verse: 3 },
+
+
+
+
+  
+  { category: 'Prophecies About the Messiah\'s Birth', book: 'Genesis', chapter: 3, verse: 15 },
+  { category: 'Prophecies About the Messiah\'s Birth', book: 'Genesis', chapter: 49, verse: 10 },
+  { category: 'Prophecies About the Messiah\'s Birth', book: 'Numbers', chapter: 24, verse: 17 },
+  { category: 'Prophecies About the Messiah\'s Birth', book: 'Isaiah', chapter: 7, verse: 14 },
+  { category: 'Prophecies About the Messiah\'s Birth', book: 'Isaiah', chapter: 9, verse: '6-7' },
+  { category: 'Prophecies About the Messiah\'s Birth', book: 'Isaiah', chapter: 11, verse: '1-5' },
+  { category: 'Prophecies About the Messiah\'s Birth', book: 'Micah', chapter: 5, verse: 2 },
+  { category: 'Prophecies About the Messiah\'s Birth', book: 'Jeremiah', chapter: 23, verse: '5-6' },
+
+  
+  { category: 'Announcement of John the Baptist\'s Birth', book: 'Luke', chapter: 1, verse: '5-17' },
+  { category: 'Announcement of John the Baptist\'s Birth', book: 'Luke', chapter: 1, verse: '18-25' },
+  { category: 'Announcement of John the Baptist\'s Birth', book: 'Luke', chapter: 1, verse: '57-66' },
+  { category: 'Announcement of John the Baptist\'s Birth', book: 'Luke', chapter: 1, verse: '67-79' },
+
+  
+  { category: 'The Angel\'s Announcement to Mary', book: 'Luke', chapter: 1, verse: '26-33' },
+  { category: 'The Angel\'s Announcement to Mary', book: 'Luke', chapter: 1, verse: '34-38' },
+  { category: 'The Angel\'s Announcement to Mary', book: 'Luke', chapter: 1, verse: '39-45' },
+  { category: 'The Angel\'s Announcement to Mary', book: 'Luke', chapter: 1, verse: '46-55' },
+
+  
+  { category: 'Joseph and the Promise of Jesus', book: 'Matthew', chapter: 1, verse: '18-21' },
+  { category: 'Joseph and the Promise of Jesus', book: 'Matthew', chapter: 1, verse: '22-25' },
+
+  
+  { category: 'The Birth of Jesus in Bethlehem', book: 'Luke', chapter: 2, verse: '1-5' },
+  { category: 'The Birth of Jesus in Bethlehem', book: 'Luke', chapter: 2, verse: '6-7' },
+  { category: 'The Birth of Jesus in Bethlehem', book: 'Matthew', chapter: 1, verse: '24-25' },
+
+  
+  { category: 'Angels and Shepherds', book: 'Luke', chapter: 2, verse: '8-12' },
+  { category: 'Angels and Shepherds', book: 'Luke', chapter: 2, verse: '13-14' },
+  { category: 'Angels and Shepherds', book: 'Luke', chapter: 2, verse: '15-20' },
+
+  
+  { category: 'The Wise Men and the Star', book: 'Matthew', chapter: 2, verse: '1-2' },
+  { category: 'The Wise Men and the Star', book: 'Matthew', chapter: 2, verse: '3-6' },
+  { category: 'The Wise Men and the Star', book: 'Matthew', chapter: 2, verse: '7-8' },
+  { category: 'The Wise Men and the Star', book: 'Matthew', chapter: 2, verse: '9-12' },
+
+  
+  { category: 'Jesus Presented at the Temple', book: 'Luke', chapter: 2, verse: 21 },
+  { category: 'Jesus Presented at the Temple', book: 'Luke', chapter: 2, verse: '22-24' },
+  { category: 'Jesus Presented at the Temple', book: 'Luke', chapter: 2, verse: '25-32' },
+  { category: 'Jesus Presented at the Temple', book: 'Luke', chapter: 2, verse: '33-35' },
+  { category: 'Jesus Presented at the Temple', book: 'Luke', chapter: 2, verse: '36-38' },
+
+  
+  { category: 'Protection of the Child Jesus', book: 'Matthew', chapter: 2, verse: '13-15' },
+  { category: 'Protection of the Child Jesus', book: 'Matthew', chapter: 2, verse: '16-18' },
+  { category: 'Protection of the Child Jesus', book: 'Matthew', chapter: 2, verse: '19-23' },
+  { category: 'Protection of the Child Jesus', book: 'Luke', chapter: 2, verse: '39-40' },
+
+  
+  { category: 'The Meaning of Jesus\' Coming', book: 'John', chapter: 1, verse: '1-5' },
+  { category: 'The Meaning of Jesus\' Coming', book: 'John', chapter: 1, verse: '9-14' },
+  { category: 'The Meaning of Jesus\' Coming', book: 'John', chapter: 3, verse: '16-17' },
+  { category: 'The Meaning of Jesus\' Coming', book: 'Galatians', chapter: 4, verse: '4-5' },
+  { category: 'The Meaning of Jesus\' Coming', book: 'Philippians', chapter: 2, verse: '5-8' },
+  { category: 'The Meaning of Jesus\' Coming', book: 'Hebrews', chapter: 1, verse: '1-4' },
+  { category: 'The Meaning of Jesus\' Coming', book: '1 Timothy', chapter: 3, verse: 16 },
+  { category: 'The Meaning of Jesus\' Coming', book: '1 John', chapter: 4, verse: '9-10' },
+
+
+
+  { category: 'The Promise of Heaven', book: 'John', chapter: 14, verse: '1-3' },
+  { category: 'The Promise of Heaven', book: 'John', chapter: 3, verse: 16 },
+  { category: 'The Promise of Heaven', book: 'John', chapter: 3, verse: 36 },
+  { category: 'The Promise of Heaven', book: '1 Peter', chapter: 1, verse: '3-4' },
+  { category: 'The Promise of Heaven', book: 'Colossians', chapter: 1, verse: 5 },
+  { category: 'The Promise of Heaven', book: 'Hebrews', chapter: 11, verse: 16 },
+  { category: 'The Promise of Heaven', book: '2 Corinthians', chapter: 5, verse: 1 },
+
+  
+  { category: 'Eternal Life with God', book: 'Revelation', chapter: 21, verse: '1-4' },
+  { category: 'Eternal Life with God', book: 'Revelation', chapter: 22, verse: '1-5' },
+  { category: 'Eternal Life with God', book: 'Revelation', chapter: 21, verse: '22-27' },
+  { category: 'Eternal Life with God', book: 'Revelation', chapter: 22, verse: 14 },
+  { category: 'Eternal Life with God', book: '1 Thessalonians', chapter: 4, verse: '16-17' },
+  { category: 'Eternal Life with God', book: 'Philippians', chapter: 3, verse: '20-21' },
+  { category: 'Eternal Life with God', book: '1 John', chapter: 5, verse: '11-13' },
+
+  
+  { category: 'The Kingdom of Heaven', book: 'Matthew', chapter: 5, verse: 3 },
+  { category: 'The Kingdom of Heaven', book: 'Matthew', chapter: 5, verse: 10 },
+  { category: 'The Kingdom of Heaven', book: 'Matthew', chapter: 6, verse: '19-21' },
+  { category: 'The Kingdom of Heaven', book: 'Matthew', chapter: 6, verse: 33 },
+  { category: 'The Kingdom of Heaven', book: 'Matthew', chapter: 7, verse: 21 },
+  { category: 'The Kingdom of Heaven', book: 'Matthew', chapter: 13, verse: 44 },
+  { category: 'The Kingdom of Heaven', book: 'Matthew', chapter: 18, verse: '3-4' },
+  { category: 'The Kingdom of Heaven', book: 'Matthew', chapter: 19, verse: 14 },
+
+  
+  { category: 'Treasures and Rewards in Heaven', book: 'Matthew', chapter: 5, verse: 12 },
+  { category: 'Treasures and Rewards in Heaven', book: 'Matthew', chapter: 6, verse: 20 },
+  { category: 'Treasures and Rewards in Heaven', book: 'Luke', chapter: 6, verse: 23 },
+  { category: 'Treasures and Rewards in Heaven', book: 'Luke', chapter: 12, verse: '32-34' },
+  { category: 'Treasures and Rewards in Heaven', book: '2 Timothy', chapter: 4, verse: 8 },
+  { category: 'Treasures and Rewards in Heaven', book: 'James', chapter: 1, verse: 12 },
+  { category: 'Treasures and Rewards in Heaven', book: '1 Peter', chapter: 5, verse: 4 },
+  { category: 'Treasures and Rewards in Heaven', book: 'Revelation', chapter: 2, verse: 7 },
+
+  
+  { category: 'Hope of Resurrection', book: 'John', chapter: 5, verse: '28-29' },
+  { category: 'Hope of Resurrection', book: 'John', chapter: 11, verse: '25-26' },
+  { category: 'Hope of Resurrection', book: '1 Corinthians', chapter: 15, verse: '42-44' },
+  { category: 'Hope of Resurrection', book: '1 Corinthians', chapter: 15, verse: '51-54' },
+  { category: 'Hope of Resurrection', book: '1 Thessalonians', chapter: 4, verse: '13-18' },
+  { category: 'Hope of Resurrection', book: 'Romans', chapter: 8, verse: '18-25' },
+  { category: 'Hope of Resurrection', book: '2 Corinthians', chapter: 4, verse: '17-18' },
+
+  
+  { category: 'Worship and Joy in Heaven', book: 'Revelation', chapter: 4, verse: '8-11' },
+  { category: 'Worship and Joy in Heaven', book: 'Revelation', chapter: 5, verse: '11-14' },
+  { category: 'Worship and Joy in Heaven', book: 'Revelation', chapter: 7, verse: '9-17' },
+  { category: 'Worship and Joy in Heaven', book: 'Revelation', chapter: 14, verse: '2-3' },
+  { category: 'Worship and Joy in Heaven', book: 'Revelation', chapter: 19, verse: '1-9' },
+  { category: 'Worship and Joy in Heaven', book: 'Luke', chapter: 15, verse: 7 },
+  { category: 'Worship and Joy in Heaven', book: 'Luke', chapter: 15, verse: 10 },
+
+  
+  { category: 'God\'s Heavenly Home', book: 'Psalm', chapter: 11, verse: 4 },
+  { category: 'God\'s Heavenly Home', book: 'Psalm', chapter: 33, verse: '13-14' },
+  { category: 'God\'s Heavenly Home', book: 'Isaiah', chapter: 66, verse: 1 },
+  { category: 'God\'s Heavenly Home', book: 'Matthew', chapter: 6, verse: '9-10' },
+  { category: 'God\'s Heavenly Home', book: 'Acts', chapter: 7, verse: '55-56' },
+  { category: 'God\'s Heavenly Home', book: 'Hebrews', chapter: 9, verse: 24 },
+  { category: 'God\'s Heavenly Home', book: 'Revelation', chapter: 21, verse: '10-11' },
+
+  
+  { category: 'Looking Toward Heaven', book: 'Colossians', chapter: 3, verse: '1-4' },
+  { category: 'Looking Toward Heaven', book: '2 Corinthians', chapter: 5, verse: '6-8' },
+  { category: 'Looking Toward Heaven', book: 'Philippians', chapter: 1, verse: '21-23' },
+  { category: 'Looking Toward Heaven', book: 'Hebrews', chapter: 12, verse: '22-24' },
+  { category: 'Looking Toward Heaven', book: 'Hebrews', chapter: 13, verse: 14 },
+  { category: 'Looking Toward Heaven', book: '1 Peter', chapter: 1, verse: 13 },
+  { category: 'Looking Toward Heaven', book: 'Revelation', chapter: 22, verse: '12-13' },
+
+
+
+  
+
+  
+
+  
+
+  
+
+ 
+
+ 
+
+  
+
+  
+
+
+
+
+
+  { category: 'God\'s Love and the Gift of Salvation', book: 'John', chapter: 3, verse: 16 },
+  { category: 'God\'s Love and the Gift of Salvation', book: 'John', chapter: 3, verse: 17 },
+  { category: 'God\'s Love and the Gift of Salvation', book: 'Romans', chapter: 5, verse: 8 },
+  { category: 'God\'s Love and the Gift of Salvation', book: 'Romans', chapter: 6, verse: 23 },
+  { category: 'God\'s Love and the Gift of Salvation', book: 'Ephesians', chapter: 2, verse: '8-9' },
+  { category: 'God\'s Love and the Gift of Salvation', book: 'Titus', chapter: 3, verse: '5-7' },
+  { category: 'God\'s Love and the Gift of Salvation', book: '1 John', chapter: 4, verse: '9-10' },
+
+  
+  { category: 'The Need for Salvation', book: 'Romans', chapter: 3, verse: 10 },
+  { category: 'The Need for Salvation', book: 'Romans', chapter: 3, verse: 23 },
+  { category: 'The Need for Salvation', book: 'Romans', chapter: 5, verse: 12 },
+  { category: 'The Need for Salvation', book: 'Romans', chapter: 6, verse: 23 },
+  { category: 'The Need for Salvation', book: 'Isaiah', chapter: 53, verse: 6 },
+  { category: 'The Need for Salvation', book: 'Isaiah', chapter: 64, verse: 6 },
+  { category: 'The Need for Salvation', book: '1 John', chapter: 1, verse: '8-9' },
+
+  
+  { category: 'Jesus Christ the Savior', book: 'John', chapter: 14, verse: 6 },
+  { category: 'Jesus Christ the Savior', book: 'Acts', chapter: 4, verse: 12 },
+  { category: 'Jesus Christ the Savior', book: 'Luke', chapter: 19, verse: 10 },
+  { category: 'Jesus Christ the Savior', book: 'Matthew', chapter: 1, verse: 21 },
+  { category: 'Jesus Christ the Savior', book: '1 Timothy', chapter: 1, verse: 15 },
+  { category: 'Jesus Christ the Savior', book: '1 Timothy', chapter: 2, verse: '5-6' },
+  { category: 'Jesus Christ the Savior', book: '1 Peter', chapter: 3, verse: 18 },
+
+ 
+  { category: 'Repentance and Faith', book: 'Mark', chapter: 1, verse: 15 },
+  { category: 'Repentance and Faith', book: 'Acts', chapter: 2, verse: 38 },
+  { category: 'Repentance and Faith', book: 'Acts', chapter: 3, verse: 19 },
+  { category: 'Repentance and Faith', book: 'Acts', chapter: 16, verse: '30-31' },
+  { category: 'Repentance and Faith', book: 'Romans', chapter: 10, verse: '9-10' },
+  { category: 'Repentance and Faith', book: 'Romans', chapter: 10, verse: 13 },
+  { category: 'Repentance and Faith', book: '2 Peter', chapter: 3, verse: 9 },
+
+  
+  { category: 'New Life in Christ', book: 'John', chapter: 3, verse: 3 },
+  { category: 'New Life in Christ', book: 'John', chapter: 3, verse: '5-7' },
+  { category: 'New Life in Christ', book: 'Romans', chapter: 6, verse: 4 },
+  { category: 'New Life in Christ', book: 'Romans', chapter: 8, verse: '1-2' },
+  { category: 'New Life in Christ', book: '2 Corinthians', chapter: 5, verse: 17 },
+  { category: 'New Life in Christ', book: 'Galatians', chapter: 2, verse: 20 },
+  { category: 'New Life in Christ', book: 'Ephesians', chapter: 2, verse: 10 },
+
+ 
+  { category: 'Assurance and Eternal Life', book: 'John', chapter: 5, verse: 24 },
+  { category: 'Assurance and Eternal Life', book: 'John', chapter: 10, verse: '27-29' },
+  { category: 'Assurance and Eternal Life', book: 'Romans', chapter: 8, verse: '38-39' },
+  { category: 'Assurance and Eternal Life', book: '1 John', chapter: 5, verse: '11-13' },
+  { category: 'Assurance and Eternal Life', book: '1 Peter', chapter: 1, verse: '3-5' },
+  { category: 'Assurance and Eternal Life', book: 'Revelation', chapter: 21, verse: '3-4' },
+
+ 
+  { category: 'Sharing the Good News', book: 'Matthew', chapter: 28, verse: '19-20' },
+  { category: 'Sharing the Good News', book: 'Mark', chapter: 16, verse: 15 },
+  { category: 'Sharing the Good News', book: 'Acts', chapter: 1, verse: 8 },
+  { category: 'Sharing the Good News', book: 'Romans', chapter: 1, verse: 16 },
+  { category: 'Sharing the Good News', book: 'Romans', chapter: 10, verse: '14-15' },
+  { category: 'Sharing the Good News', book: '2 Corinthians', chapter: 5, verse: '18-20' },
+
+
+
+];
+
+const $ = id => document.getElementById(id);
+let selected, currentKey = '', chapterLoadedKey = '', requestSerial = 0;
+const versionNames = {kjv:'KJV',web:'WEB',asv:'ASV',bsb:'BSB',bbe:'BBE',darby:'Darby',dra:'DRA','oeb-us':'OEB'};
+const selectedVersion = () => $('translationSelect').value;
+const niceDate = date => date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+const keyFor = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+const fullReference = v => `${v.book} ${v.chapter}:${v.verse}`;
+const chapterReference = v => `${v.book} ${v.chapter}`;
+const verseBounds = v => String(v.verse).split('-').map(Number);
+const inSelectedRange = (number, v) => {
+  const bounds = verseBounds(v);
+  return number >= bounds[0] && number <= (bounds[1] ?? bounds[0]);
+};
+// Show each entry once in array order, then start again with the first.
+// The date calculation makes the selection stable across page reloads and devices.
+function chooseVerse(date) {
+  const currentDay = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+  const startDay = Math.floor(Date.UTC(2026, 0, 1) / 86400000);
+  const elapsedDays = currentDay - startDay;
+  const index = ((elapsedDays % verseList.length) + verseList.length) % verseList.length;
+  return verseList[index];
+}
+async function fetchPassage(reference) {
+  const url = `https://bible-api.com/${encodeURIComponent(reference)}?translation=${encodeURIComponent(selectedVersion())}`;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Service returned ${response.status}`);
+  const data = await response.json();
+  if (!Array.isArray(data.verses) || !data.verses.length) throw new Error('No verses returned');
+  return data.verses;
+}
+async function showToday(force = false) {
+  const now = new Date(), key = keyFor(now);
+  if (key === currentKey && !force) return;
+  currentKey = key;
+  const serial = ++requestSerial, version = selectedVersion();
+  selected = chooseVerse(now);
+  chapterLoadedKey = '';
+  $('chapterSection').hidden = true;
+  $('today').textContent = niceDate(now);
+  $('category').textContent = selected.category;
+  $('reference').textContent = `${fullReference(selected)} · ${versionNames[version]}`;
+  $('verse').textContent = 'Loading today’s Scripture…';
+  $('verseStatus').textContent = '';
+  $('chapterButton').disabled = true;
+  try {
+    const verses = await fetchPassage(fullReference(selected));
+    if (currentKey !== key || selectedVersion() !== version || serial !== requestSerial) return;
+    const matches = verses.filter(v => inSelectedRange(Number(v.verse), selected));
+    if (!matches.length) throw new Error('Selected verse not found');
+    $('verse').textContent = matches.map(v => v.text.trim()).join(' ');
+    $('chapterButton').disabled = false;
+  } catch(error) {
+    if (currentKey !== key || selectedVersion() !== version || serial !== requestSerial) return;
+    $('verse').textContent = 'Unable to load today’s verse.';
+    $('verseStatus').textContent = 'Please check your connection and refresh the page. ' + error.message;
+  }
+}
+async function openChapter() {
+  if (!selected) return;
+  const key = currentKey, version = selectedVersion(), serial = requestSerial;
+  $('chapterSection').hidden = false;
+  $('chapterTitle').textContent = chapterReference(selected);
+  $('chapterSection').scrollIntoView({behavior:'smooth',block:'start'});
+  if (chapterLoadedKey === `${key}:${version}`) return;
+  $('chapterStatus').textContent = 'Loading the chapter…';
+  $('chapterVerses').replaceChildren();
+  $('chapterButton').disabled = true;
+  try {
+    const verses = await fetchPassage(chapterReference(selected));
+    if (currentKey !== key || selectedVersion() !== version || serial !== requestSerial) return;
+    const fragment = document.createDocumentFragment();
+    let highlightNode = null;
+    for (const verse of verses) {
+      const p = document.createElement('p');
+      p.className = 'chapter-verse';
+      const num = document.createElement('sup'); num.textContent = verse.verse;
+      p.append(num, document.createTextNode(verse.text.trim()));
+      if (inSelectedRange(Number(verse.verse), selected)) {
+        p.classList.add('highlight'); p.setAttribute('aria-label',`Verse of the day, verse ${verse.verse}`);
+        highlightNode = p;
+      }
+      fragment.appendChild(p);
+    }
+    $('chapterVerses').appendChild(fragment);
+    $('chapterStatus').textContent = 'Today’s verse is highlighted in gold.';
+    chapterLoadedKey = `${key}:${version}`;
+    if (highlightNode) setTimeout(()=>highlightNode.scrollIntoView({behavior:'smooth',block:'center'}),250);
+  } catch(error) {
+    $('chapterStatus').textContent = 'Could not load chapter. Please try again. ' + error.message;
+  } finally { if (currentKey === key && selectedVersion() === version && serial === requestSerial) $('chapterButton').disabled = false; }
+}
+$('chapterButton').addEventListener('click',openChapter);
+$('translationSelect').addEventListener('change', () => showToday(true));
+$('closeButton').addEventListener('click',()=>{$('chapterSection').hidden=true;document.querySelector('.card').scrollIntoView({behavior:'smooth'});});
+document.addEventListener('visibilitychange',()=>{if (!document.hidden) showToday();});
+window.addEventListener('focus',showToday);
+// Also updates if the page stays open past local midnight.
+setInterval(showToday, 30000);
+showToday();
+</script>
+</body>
+</html>
